@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026北海道之旅</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#07111f;--card:#0e1d31;--card2:#122844;--text:#f5f8fc;--muted:#9fb0c4;--line:#263c58;--accent:#7dd3fc;--eat:#fbbf24;--buy:#f9a8d4}
+*{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:radial-gradient(circle at 10% 0,#102b4a 0,transparent 30%),var(--bg);color:var(--text);line-height:1.55}
+a{color:inherit} .hero{padding:58px 18px 34px;max-width:1180px;margin:auto} .kicker{color:var(--accent);font-weight:800;letter-spacing:.08em;font-size:13px}
+h1{font-size:clamp(38px,7vw,76px);line-height:1.02;margin:10px 0 14px;letter-spacing:-.04em} .lead{max-width:850px;color:#c9d5e2;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px} .chip{background:#102139;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px}
+nav{position:sticky;top:0;z-index:999;background:rgba(7,17,31,.88);backdrop-filter:blur(14px);border-block:1px solid var(--line);padding:10px 16px;overflow:auto;white-space:nowrap}
+nav a{display:inline-block;text-decoration:none;background:#102139;border:1px solid var(--line);border-radius:999px;padding:8px 12px;margin-right:6px;font-size:13px}
+main{max-width:1180px;margin:auto;padding:18px} .day{padding:30px 0 24px} .dayhead{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:14px}
+.day h2{font-size:clamp(28px,4vw,42px);margin:2px 0} .date{color:var(--accent);font-weight:800} .route{color:var(--muted);font-size:14px;max-width:500px;text-align:right}
+.map{height:460px;border-radius:22px;border:1px solid var(--line);overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.25);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px} .place{background:linear-gradient(145deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px}
+.placeTop{display:flex;justify-content:space-between;gap:10px;align-items:start} .num{min-width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#e8f5ff;color:#07111f;font-weight:900}
+h3{margin:0;font-size:19px} .jp{color:var(--muted);font-size:12px} .type{display:inline-block;margin-top:8px;border:1px solid var(--line);padding:4px 7px;border-radius:999px;font-size:11px;color:#d9e5f0}
+.reco{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);display:grid;gap:8px} .rec{font-size:14px;color:#d6e0eb} .rec b{display:inline-block;min-width:44px}
+.eat b{color:var(--eat)} .buy b{color:var(--buy)} .actions{display:flex;gap:8px;margin-top:12px} .btn{flex:1;text-align:center;text-decoration:none;background:#0a1728;border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:12px;font-weight:800} .btn.primary{background:#e9f6ff;color:#07111f}
+.note,.sources{background:#0b192b;border:1px solid var(--line);border-radius:18px;padding:18px;margin:24px 0;color:#c9d5e2} .sources a{color:#bce6ff}
+footer{color:var(--muted);font-size:12px;padding:12px 0 60px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0e1d31;color:#fff} .leaflet-popup-content{margin:10px 12px}
+@media(max-width:760px){.dayhead{display:block}.route{text-align:left;margin-top:7px}.grid{grid-template-columns:1fr}.map{height:390px}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="kicker">HOKKAIDO · 2026/08/28–09/01</div>
+<h1>2026北海道之旅</h1>
+<div class="lead"></div>
+<div class="chips"><span class="chip">🗺️ 5 張每日互動地圖</span><span class="chip">📍 行程順序編號</span><span class="chip">🍜 必吃特色</span><span class="chip">🛍️ 必買伴手禮</span></div>
+</header>
+<nav><a href="#day1">Day 1</a><a href="#day2">Day 2</a><a href="#day3">Day 3</a><a href="#day4">Day 4</a><a href="#day5">Day 5</a><a href="#sources">資料來源</a></nav>
+<main id="app"></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const days=[{"day": 1, "date": "2026/08/28（五）", "title": "抵達北海道・支笏湖・登別溫泉", "route": "桃園機場 → 新千歲機場 → 支笏湖 → 登別溫泉街／閻魔堂 → 登別石水亭", "center": [42.78, 141.1], "zoom": 8, "places": [{"name": "台灣桃園國際機場", "jp": "Taiwan Taoyuan International Airport", "lat": 25.0797, "lng": 121.2342, "type": "交通", "eat": "機場用餐即可，重點留胃給北海道。", "buy": "免稅品可回程再買，去程建議輕裝。"}, {"name": "新千歲機場", "jp": "新千歳空港", "lat": 42.7752, "lng": 141.6923, "type": "交通", "eat": "北海道牛奶霜淇淋、札幌味噌拉麵、海鮮丼；若轉車時間短，優先買霜淇淋。", "buy": "ROYCE'、白色戀人、六花亭、LeTAO 等北海道經典伴手禮；回程再大量補貨較方便。"}, {"name": "支笏湖", "jp": "支笏湖", "lat": 42.7737, "lng": 141.4038, "type": "景點", "eat": "姬鱒（ヒメマス／チップ）是支笏湖代表性湖魚，可找姬鱒料理、鹽燒或壽司。", "buy": "支笏湖限定包裝點心、姬鱒相關加工品；若時間有限，以湖畔限定小物為主。"}, {"name": "登別溫泉街・極樂通", "jp": "登別温泉街・極楽通り", "lat": 42.4933, "lng": 141.1446, "type": "景點", "eat": "登別觀光協會推薦甜點線：Milky House 多口味霜淇淋、杉養蜂園蜂蜜霜淇淋。", "buy": "鬼主題伴手禮、溫泉入浴劑、登別限定點心；街上最適合集中採買登別小物。"}, {"name": "閻魔堂・閻魔王變臉秀", "jp": "閻魔堂", "lat": 42.4928, "lng": 141.1445, "type": "地標", "eat": "和溫泉街同區，建議順路吃蜂蜜霜淇淋或北海道乳製甜點。", "buy": "鬼／閻魔造型吊飾、磁鐵、小公仔最有地標感。"}, {"name": "登別石水亭", "jp": "登別 石水亭", "lat": 42.5004, "lng": 141.1434, "type": "飯店", "eat": "晚餐以飯店會席或自助餐為主；泡湯後可買牛奶、冰品。", "buy": "飯店賣店可補登別溫泉相關伴手禮。"}]}, {"day": 2, "date": "2026/08/29（六）", "title": "登別地獄谷・尼克斯・函館夜景", "route": "登別 → 地獄谷 → 尼克斯海洋公園 → 金森紅磚倉庫／元町 → 函館山 → 湯之川", "center": [42.0, 140.7], "zoom": 7, "places": [{"name": "登別地獄谷", "jp": "登別地獄谷", "lat": 42.497, "lng": 141.1441, "type": "景點", "eat": "景區本身以觀景為主；回溫泉街吃登別霜淇淋、蜂蜜甜點最實際。", "buy": "地獄谷鬼系商品、溫泉粉／入浴劑，是最貼合地點的紀念品。"}, {"name": "登別尼克斯海洋公園", "jp": "登別マリンパークニクス", "lat": 42.4528, "lng": 141.1804, "type": "景點", "eat": "園內簡餐、霜淇淋；若遇到北海道海鮮類餐點可嘗鮮。", "buy": "企鵝、海豚、海豹等園區限定玩偶與文具。"}, {"name": "企鵝散步", "jp": "ペンギンパレード", "lat": 42.4528, "lng": 141.1804, "type": "活動", "eat": "與尼克斯園區相同。", "buy": "企鵝造型商品最有代表性；若是送人，選小吊飾較好攜帶。"}, {"name": "金森紅磚倉庫群", "jp": "金森赤レンガ倉庫", "lat": 41.7655, "lng": 140.7168, "type": "景點", "eat": "旁邊就有函館限定「Lucky Pierrot」分店，招牌中國雞肉漢堡（チャイニーズチキンバーガー）很值得吃。", "buy": "函館限定甜點、海產加工品、紅磚倉庫限定雜貨；這區商店密集，適合一次買齊。"}, {"name": "八幡坂", "jp": "八幡坂", "lat": 41.7651, "lng": 140.7102, "type": "地標", "eat": "坡道本身無特定名物；往灣區走可吃 Lucky Pierrot、函館甜點。", "buy": "以拍照為主；附近元町可買函館限定明信片、教會／街景小物。"}, {"name": "天主教元町教會", "jp": "カトリック元町教会", "lat": 41.7642, "lng": 140.7118, "type": "地標", "eat": "無特定必吃，建議留給元町咖啡館或灣區。", "buy": "宗教場所不以購物為主；附近可找元町街景紀念品。"}, {"name": "元町異人館街", "jp": "函館元町", "lat": 41.7668, "lng": 140.7093, "type": "景點", "eat": "元町咖啡、洋菓子、霜淇淋很適合散步中補充。", "buy": "異國風雜貨、函館街景文創、明信片。"}, {"name": "函館山展望台", "jp": "函館山", "lat": 41.7592, "lng": 140.704, "type": "景點", "eat": "展望台可買飲品／甜點；主要價值是夜景，晚餐可下山後再吃。", "buy": "函館山夜景限定磁鐵、明信片、紀念品。"}, {"name": "湯元啄木亭", "jp": "湯元 啄木亭", "lat": 41.7802, "lng": 140.7856, "type": "飯店", "eat": "飯店晚餐／早餐；湯之川一帶也可找海鮮與函館鹽拉麵。", "buy": "飯店賣店可補函館與北海道伴手禮。"}]}, {"day": 3, "date": "2026/08/30（日）", "title": "函館朝市・五稜郭・大沼・洞爺湖", "route": "函館朝市 → 五稜郭 → 女子修道院 → 大沼 → 昭和新山 → 洞爺湖", "center": [42.0, 140.7], "zoom": 7, "places": [{"name": "函館朝市", "jp": "函館朝市", "lat": 41.7739, "lng": 140.7264, "type": "景點", "eat": "活烏賊、海鮮丼、螃蟹、鮭魚卵是重點；北海道官方旅遊資訊也把活烏賊料理與海鮮丼列為函館朝市代表。", "buy": "乾貨、昆布、干貝、鮭魚製品；生鮮要注意返台檢疫與保存，不建議衝動購買。"}, {"name": "五稜郭・五稜郭塔", "jp": "五稜郭", "lat": 41.7969, "lng": 140.7569, "type": "景點", "eat": "附近可吃函館鹽拉麵；官方觀光資料列有五稜郭旁老店「あじたか」的傳統鹽拉麵。", "buy": "五稜星造型商品、土方歲三／箱館戰爭相關紀念品、五稜郭限定包裝點心。"}, {"name": "特拉普派女子修道院", "jp": "トラピスチヌ修道院", "lat": 41.7915, "lng": 140.8237, "type": "景點", "eat": "可留意修道院／周邊販售的冰淇淋與點心。", "buy": "修道院系餅乾、奶油糖等是最有代表性的伴手禮類型。"}, {"name": "大沼國定公園・月見橋", "jp": "大沼国定公園", "lat": 41.9807, "lng": 140.669, "type": "景點", "eat": "必吃「沼之家 大沼糰子」：紅豆＋醬油雙口味，北海道官方旅遊網站明確列為大沼名物。", "buy": "大沼糰子適合當天吃，保存期短；另可買大沼／駒岳限定小物。"}, {"name": "昭和新山", "jp": "昭和新山", "lat": 42.5431, "lng": 140.8641, "type": "景點", "eat": "周邊以北海道乳製品、玉米、馬鈴薯、霜淇淋等觀光區小吃較常見。", "buy": "昭和新山／有珠山火山主題紀念品、北海道農產加工品。"}, {"name": "洞爺湖展望台（Silo展望台）", "jp": "サイロ展望台", "lat": 42.6343, "lng": 140.8103, "type": "景點", "eat": "展望台商店可找北海道霜淇淋、乳製點心；停留短就選能邊走邊吃的。", "buy": "洞爺湖限定點心、湖景明信片；洞爺一帶經典伴手禮可找「わかさいも」。"}, {"name": "洞爺湖畔雕刻公園", "jp": "洞爺湖ぐるっと彫刻公園", "lat": 42.5648, "lng": 140.8226, "type": "景點", "eat": "湖畔散步本身無指定名物；回溫泉街找甜點、咖啡或北海道乳品。", "buy": "雕刻／洞爺湖主題文創、明信片。"}, {"name": "洞爺湖溫泉・花火大會", "jp": "洞爺湖温泉", "lat": 42.5653, "lng": 140.821, "type": "活動", "eat": "可找洞爺湖溫泉街甜點、北海道海鮮與在地居酒屋。", "buy": "「わかさいも」是洞爺湖非常經典的北海道甜點伴手禮；也可買洞爺湖限定包裝。"}, {"name": "洞爺觀光飯店", "jp": "洞爺観光ホテル", "lat": 42.5655, "lng": 140.8178, "type": "飯店", "eat": "飯店餐食＋看煙火前後的小點心最方便。", "buy": "飯店賣店補買わかさいも與洞爺湖紀念品。"}]}, {"day": 4, "date": "2026/08/31（一）", "title": "小樽浪漫散策・札幌夜生活", "route": "洞爺 → 小樽運河 → 北一硝子 → 音樂盒堂 → 六花亭／北菓樓 → 札幌", "center": [43.07, 141.13], "zoom": 9, "places": [{"name": "小樽運河", "jp": "小樽運河", "lat": 43.199, "lng": 141.0027, "type": "景點", "eat": "小樽代表美食是壽司、海鮮與甜點；若時間短可把主戰場放到堺町通。", "buy": "小樽玻璃工藝、音樂盒是官方北海道旅遊資訊明確點名的代表伴手禮。"}, {"name": "北一硝子三號館", "jp": "北一硝子 三号館", "lat": 43.1904, "lng": 141.0073, "type": "景點", "eat": "館內「北一ホール」是小樽觀光協會列出的餐飲點，可安排咖啡／甜點休息。", "buy": "玻璃杯、酒杯、玻璃飾品、風鈴；易碎，建議選有完整包裝的小件作品。"}, {"name": "蒸氣鐘", "jp": "蒸気時計", "lat": 43.189, "lng": 141.0085, "type": "地標", "eat": "就在童話十字路口／音樂盒堂旁，適合接著吃 LeTAO 起司蛋糕或霜淇淋。", "buy": "蒸氣鐘／小樽街景磁鐵、明信片；真正的大採買留給音樂盒堂與堺町。"}, {"name": "小樽音樂盒堂本館", "jp": "小樽オルゴール堂 本館", "lat": 43.1888, "lng": 141.0083, "type": "景點", "eat": "周邊甜點店密集，最經典是 LeTAO 雙層起司蛋糕（Double Fromage）與霜淇淋。", "buy": "各式音樂盒；若送人可選小型木製／玻璃音樂盒，體積較好帶。"}, {"name": "六花亭 小樽運河店", "jp": "六花亭 小樽運河店", "lat": 43.191, "lng": 141.0072, "type": "購物", "eat": "奶油葡萄夾心餅（マルセイバターサンド）、霜淇淋與季節甜點。", "buy": "首選マルセイバターサンド；若還會去機場，可先少量買避免一路提。"}, {"name": "北菓樓 小樽本館", "jp": "北菓楼 小樽本館", "lat": 43.1908, "lng": 141.0075, "type": "購物", "eat": "泡芙、霜淇淋、年輪蛋糕類都是熱門選擇。", "buy": "北海道開拓おかき（米菓）、年輪蛋糕等常見招牌伴手禮。"}, {"name": "札幌市時計台", "jp": "札幌市時計台", "lat": 43.0626, "lng": 141.3535, "type": "地標", "eat": "路經型景點，無需特別在此吃；把胃留給札幌味噌拉麵／湯咖哩。", "buy": "時計台磁鐵、明信片是典型札幌小紀念品。"}, {"name": "北海道廳舊本廳舍", "jp": "北海道庁旧本庁舎", "lat": 43.0639, "lng": 141.348, "type": "地標", "eat": "附近札幌站商圈選擇多，可吃湯咖哩、拉麵或甜點。", "buy": "北海道開拓／紅磚廳舍文創與札幌限定紀念品。"}, {"name": "大通公園", "jp": "大通公園", "lat": 43.0605, "lng": 141.347, "type": "景點", "eat": "玉米、馬鈴薯類小吃很有北海道公園感；周邊也容易找到札幌甜點。", "buy": "札幌限定菓子可在周邊百貨／地下街集中買。"}, {"name": "薄野・狸小路夜生活", "jp": "すすきの・狸小路", "lat": 43.0554, "lng": 141.3533, "type": "景點", "eat": "札幌味噌拉麵、成吉思汗烤羊肉、湯咖哩、居酒屋海鮮；四種選一到兩種即可。", "buy": "狸小路藥妝、北海道限定零食、札幌農學校餅乾等；比景區更適合比價。"}, {"name": "Smile Hotel Premium Sapporo Susukino", "jp": "スマイルホテルプレミアム札幌すすきの", "lat": 43.0559, "lng": 141.357, "type": "飯店", "eat": "步行可到薄野／狸小路，宵夜選擇非常多。", "buy": "附近便利商店可補北海道限定飲料、零食。"}]}, {"day": 5, "date": "2026/09/01（二）", "title": "北海道神宮・北廣島 Outlet・返台", "route": "札幌 → 北海道神宮 → 三井 Outlet Park 札幌北廣島 → 新千歲 → 桃園", "center": [42.95, 141.45], "zoom": 9, "places": [{"name": "北海道神宮", "jp": "北海道神宮", "lat": 43.0541, "lng": 141.3074, "type": "景點", "eat": "神宮境內六花亭神宮茶屋的「判官さま」是非常有代表性的現烤和菓子，適合現場吃。", "buy": "御守、御朱印帳（若有蒐集習慣）最有紀念性；尊重神社規範。"}, {"name": "三井 Outlet Park 札幌北廣島", "jp": "三井アウトレットパーク 札幌北広島", "lat": 42.9708, "lng": 141.4714, "type": "購物", "eat": "美食街可最後補北海道料理；若時間緊，建議以快速餐點為主。", "buy": "服飾、運動品牌、北海道土產集合店；適合最後一次大量採買，但要預留整理行李時間。"}, {"name": "新千歲機場", "jp": "新千歳空港", "lat": 42.7752, "lng": 141.6923, "type": "交通", "eat": "最後補吃：北海道牛奶霜淇淋、海鮮、拉麵；也是甜點品牌最集中的地方之一。", "buy": "回程採買主戰場：白色戀人、ROYCE'、六花亭、LeTAO、北菓樓等。注意手提與托運限制。"}, {"name": "台灣桃園國際機場", "jp": "Taiwan Taoyuan International Airport", "lat": 25.0797, "lng": 121.2342, "type": "交通", "eat": "返台。", "buy": "抵台前確認肉製品、生鮮與動植物產品檢疫規定。"}]}];
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+days.forEach(d=>{
+ const section=document.createElement('section'); section.className='day'; section.id='day'+d.day;
+ section.innerHTML=`<div class="dayhead"><div><div class="date">DAY ${String(d.day).padStart(2,'0')} · ${d.date}</div><h2>${esc(d.title)}</h2></div><div class="route">${esc(d.route)}</div></div><div id="map${d.day}" class="map"></div><div class="grid">${d.places.map((p,i)=>`
+ <article class="place"><div class="placeTop"><div><h3>${esc(p.name)}</h3><div class="jp">${esc(p.jp)}</div><span class="type">${esc(p.type)}</span></div><div class="num">${i+1}</div></div>
+ <div class="reco"><div class="rec eat"><b>必吃</b>${esc(p.eat)}</div><div class="rec buy"><b>必買</b>${esc(p.buy)}</div></div>
+ <div class="actions"><a class="btn primary" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' 北海道')}">Google Maps</a></div></article>`).join('')}</div>`;
+ app.appendChild(section);
+ const m=L.map('map'+d.day,{scrollWheelZoom:false});
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(m);
+ const latlngs=[];
+ d.places.forEach((p,i)=>{
+   const ll=[p.lat,p.lng]; latlngs.push(ll);
+   const icon=L.divIcon({className:'',html:`<div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#07111f;color:white;border:3px solid #dff6ff;font-weight:900;box-shadow:0 2px 8px #0008">${i+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
+   L.marker(ll,{icon}).addTo(m).bindPopup(`<b>${i+1}. ${esc(p.name)}</b><br>${esc(p.type)}`);
+ });
+ // Avoid drawing an enormous international line to Taiwan; route map focuses on Hokkaido when Taiwan is included.
+ const hk=latlngs.filter(x=>x[0]>40);
+ if(hk.length>1) L.polyline(hk,{weight:4,opacity:.8,dashArray:'10 8'}).addTo(m);
+ if(hk.length) m.fitBounds(L.latLngBounds(hk).pad(.18)); else m.setView(d.center,d.zoom);
+});
+</script>
+<section class="note">
+<strong>怎麼看這張地圖？</strong><br>
+每一天的編號 1 → 2 → 3 就是行程前進順序；虛線把北海道境內的主要停靠點串起來。桃園機場沒有硬畫一條跨海長線，避免把北海道地圖縮得太小。實際遊覽車道路、臨時停靠點仍以旅行社當日安排為準。
+</section>
+<section class="note">
+<strong>購物提醒</strong><br>
+海鮮、生鮮、肉製品、含肉加工食品與部分動植物產品返台有檢疫限制；網站中的「必買」是旅遊特色推薦，不代表都能攜帶入境。易腐敗食品（例如大沼糰子）建議當天食用，甜點與巧克力則留意夏季高溫保存。
+</section>
+<section class="sources" id="sources"><strong>這版特色資訊主要查核來源</strong><ul>
+<li><a target="_blank" href="https://www.visit-hokkaido.jp/feature/douou">北海道官方旅遊資訊｜道央（小樽、登別等）</a></li><li><a target="_blank" href="https://noboribetsu-spa.jp/modelcourse/030min/%E3%82%B9%E3%82%A4%E3%83%BC%E3%83%84%EF%BC%86%E3%82%B9%E3%82%A4%E3%83%BC%E3%83%84%E3%82%B3%E3%83%BC%E3%82%B9/">登別國際觀光協會｜甜點散策</a></li><li><a target="_blank" href="https://www.hakobura.jp/map">函館市官方觀光｜觀光數位地圖</a></li><li><a target="_blank" href="https://www.hakobura.jp/spots/225">函館市官方觀光｜Lucky Pierrot</a></li><li><a target="_blank" href="https://www.visit-hokkaido.jp/ferry/model_course03/">北海道官方旅遊｜函館朝市</a></li><li><a target="_blank" href="https://www.visit-hokkaido.jp/tw/spot/detail_10301.html">北海道官方旅遊｜沼之家・大沼糰子</a></li><li><a target="_blank" href="https://otaru.gr.jp/eat">小樽觀光協會｜小樽美食</a></li><li><a target="_blank" href="https://toyako.biz/faq/">洞爺湖 Silo 展望台官方</a></li>
+</ul><div style="font-size:12px;color:#9fb0c4">部分「必買／必吃」是依官方觀光資訊、景點位置與北海道代表性產品整合出的旅行建議；店家品項、庫存與營業狀況可能變動，請以 2026 年出發當日公告為準。</div></section>
+<footer>北海道 5 日行程地圖 · Enhanced edition · 2026</footer>
+</main>
+</body>
+</html>
